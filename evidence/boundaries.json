@@ -21,13 +21,7 @@
         -0.020906567992599445,
         -0.012233549582947173
       ]
-    },
-    "response_hashes": [
-      "735970e935e344a85b07cf2b8be7e7db4609c40eacb1299cac0545186eba148c",
-      "def3ac7036688d06f04e3a9e4ec48bb6410b16be6ed44471773e289f6093117e",
-      "53d264ef309d87574c9e6d3dd06fe38c4193699ad4f01788e22e7708f618c32f",
-      "c589651c2a5c247a09056d81e92684a36405f085ed3a484584273d583f0f050a"
-    ]
+    }
   },
   "250": {
     "shared_exact_boundaries": 5800,
@@ -51,13 +45,7 @@
         0.0006861063464837049,
         0.0027477245406148034
       ]
-    },
-    "response_hashes": [
-      "d6806d2873dea99d02775eb5267f11d510f223f1eb71c74ed0331691397c4bfd",
-      "ce895b83e8796b9ff1b6e9b7ec58874b8a63d1848b6c2b9cc80be79bb18ebf7c",
-      "f8ded97c35ba64ecdc607c8ab1bd1eeb3ea2f3647b535f0676013ce90455fd5f",
-      "4cba9ef780840e40cc9ea680c18fcf344879ba0fc02b2176ad22fa6e171d4b00"
-    ]
+    }
   },
   "500": {
     "shared_exact_boundaries": 5925,
@@ -81,13 +69,7 @@
         -0.0008453085376162299,
         0.0
       ]
-    },
-    "response_hashes": [
-      "904e9b253bd99df88944f8cd2fb5de72a955634565ba97698c143b4786562a25",
-      "ff867009904fc98c65d4f16f4d0b28bfc19d5bd1c7580499d42e0597a84fbe86",
-      "f8ded97c35ba64ecdc607c8ab1bd1eeb3ea2f3647b535f0676013ce90455fd5f",
-      "8f3b56ad258158718830824898946b7b6b04ce0aaf1c8384a18adf73d21a5715"
-    ]
+    }
   },
   "1000": {
     "shared_exact_boundaries": 5935,
@@ -111,12 +93,6 @@
         0.0,
         0.0
       ]
-    },
-    "response_hashes": [
-      "23b8cdf46f15540ee1bbd71feb7700c73857295d53cab3101061a1295ce1626e",
-      "3c82134f810a02d0d26d818ab32a8ae22b2320d55693b83ec5319621eaa669c1",
-      "f8ded97c35ba64ecdc607c8ab1bd1eeb3ea2f3647b535f0676013ce90455fd5f",
-      "42f1c68dcbce28606add1d93ba776cf1048f690b5813a18c95303dac58395fbe"
-    ]
+    }
   }
 }
