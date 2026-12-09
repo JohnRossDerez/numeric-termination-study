@@ -37,7 +37,7 @@
 #v(0.65em)
 #text(size: 12pt, weight: "bold")[Abstract]
 
-Digit-copy experiments in frozen Llama 3.2 Instruct 1B and 3B distinguished unaided entry into a zero loop from persistence under a supplied history. Across 9,000 matched prompts, greedy decoding began with `000` in 1,496 runs for 1B and zero for 3B. Given eight copies on 35 prompts selected for unaided zero loops in 1B, 3B repeated `000` to the 40-token rollout cap on 28. Bidirectional swaps of the first block’s MLP output at answer position eight shifted the stop-or-repeat decision in both checkpoints with recipient tokens held fixed. In a matched 1B LoRA comparison, digit targets reduced immediate repetition after one supplied `000` relative to native targets.
+Digit-copy experiments in Llama 3.2 Instruct separated zero-loop entry from persistence under supplied histories. Periodic prompt tails increased entry in 1B, and 3B had zero unaided entries across 9,000 matched prompts. After eight supplied `000` copies, 3B reached the rollout cap in 28 of 35 fresh cases selected for unaided 1B loops. With input tokens fixed, masking attention to earlier copies reduced continuation in 3B, and first-block MLP swaps shifted the next prediction in both checkpoints. Single-digit targets reduced immediate repetition after a supplied `000` in 1B with the decoding vocabulary fixed. At 1,000 updates, all four adapters added zero digits on prompts where they had all reached the correct answer at a token boundary.
 
 = Introduction
 
@@ -47,7 +47,7 @@ Copying the first few digits of a number gives a precise place to look for the e
 
 If `000` helps sustain its own repetition, supplying it should elicit another `000` more often than supplying the one-token control `001` on the same prompts. The evidence that repetition strengthens as copies accumulate suggests a stronger possibility. If immediate continuation usually requires access to earlier copies, masking attention to the first seven of eight supplied copies should prevent a ninth `000` on most prompts.
 
-The experiments compared unaided entry and persistence under matched supplied histories in Llama 3.2 Instruct 1B and 3B. Activation swaps tested whether the next prediction could change with the input tokens held fixed. A separate fine-tuning comparison examined whether changing the segmentation of the same target affected repetition after an error or stopping after a correct answer.
+The experiments compared unaided entry and persistence under matched supplied histories in Llama 3.2 Instruct 1B and 3B. An attention mask tested how much continuation depended on earlier copies. Activation swaps tested whether the next prediction could change with the input tokens fixed. A separate fine-tuning comparison examined whether changing target segmentation affected repetition after an error or stopping after a correct answer.
 
 = Related work
 
@@ -62,9 +62,9 @@ Studies of degeneration in open-ended text have examined what happens once a rep
 
 == Data and splits
 
-The experiments used two synthetic copy datasets. The frozen benchmark used 18-digit inputs with either a periodic tail or a shuffled tail. It contained 3,000 original motif pairs (6,000 prompts) and 1,500 fresh motif pairs (3,000 prompts), with disjoint six-digit motifs across the two cohorts. Both frozen checkpoints received all 9,000 prompts. The first-token replay sampled original pairs, the activation scan used original 1B loops, and the swap was checked on fresh 1B loops.
+Both datasets asked the model to copy the first specified number of digits. In one pair from the frozen benchmark, the inputs were `824434824434824434` (periodic, @fig-prompt) and `824434824448432344` (shuffled). Both asked for the first seven digits, `8244348`. The benchmark contained 3,000 original motif pairs (6,000 prompts) and 1,500 fresh pairs (3,000 prompts). The six-digit motifs were disjoint across cohorts. Both frozen checkpoints received all 9,000 prompts. The first-token replay and 1B activation scan used the original cohort. The confirmation swaps used the fresh cohort.
 
-The adapter dataset used eight-digit source numbers and requested prefixes of every length from two through seven. All six prompts for a source number stayed in the same split. The dataset contained 3,600 training prompts from 600 source numbers, 360 validation prompts from 60, and 6,000 held-out test prompts from 1,000. The matched native- and digit-target adapters used the same training split. The exact-boundary tests used the held-out split, and the repetition tests used examples from the separate frozen benchmark.
+In the adapter dataset, an eight-digit source number generated six prompts, one for each prefix length from two through seven. For example, all six prompts for `21118892`, with answers from `21` through `2111889`, went into the validation split. The dataset comprised 3,600 training prompts from 600 numbers, 360 validation prompts from 60, and 6,000 held-out prompts from 1,000. Both target encodings used the same training split. The exact-boundary tests used the held-out split, and the repetition tests used the frozen benchmark.
 
 == Copy benchmark
 
@@ -84,19 +84,19 @@ The tokenizer groups consecutive ASCII digits from left to right, taking three w
 
 Entry means that the first answer token is `000`. The benchmark defines a _severe run_ as at least 30 consecutive leading ASCII digits after optional whitespace. This cutoff is a reporting convention for outputs several times longer than the requested prefix. A _zero loop_ consists of at least ten leading `000` tokens, which reaches the same 30-digit cutoff. The paired comparisons used percentile intervals from 2,000 bootstrap resamples of whole motif pairs.
 
-#pagebreak()
-
 == Forced histories and activation swap
 
 To test whether the first wrong token encouraged another copy, both checkpoints replayed the same 384 prompts from 192 randomly sampled original motif pairs. Each replay supplied `000`, `001`, or the correct first token and allowed up to 47 new tokens. The `001` control differed from `000` only in the final digit and occupied one token, keeping the supplied answer the same length in digits and tokens. The correct first token served as a separate control for starting the requested answer. The outcomes were an immediate `000` and a run of at least nine new copies, enough to meet the zero-loop cutoff after a supplied `000`.
 
+#pagebreak()
+
 The eight-token experiment used the same control at the end of an otherwise identical history. Both histories began with seven copies of `000`. History $h_0$ ended in `000` and $h_1$ ended in `001`. Both checkpoints received the same 105 original prompts that had looped unaided in 1B and their 69 nonlooping twins. The mask blocked attention to the first seven answer positions and preserved all position IDs. The outcome was the ninth answer token.
 
-The 1B discovery scan edited embedding, attention, and MLP outputs at answer position eight on the 105 original loops. The confirmation used 35 fresh prompts from 33 motifs on which 1B had looped unaided. Both checkpoints received the same prompts and histories. Within each checkpoint, a hook replaced the first block’s MLP output at position eight with the value from the other history before residual addition (@fig-architecture). The swap ran in both directions. #ref("S11", "Transformers v4.56.2.") #ref("S05", "Heimersheim and Nanda (2024).")
+The 1B discovery scan used the 105 original loop prompts. At answer position eight, it swapped the embedding output and each of the 16 blocks’ self-attention and MLP outputs, one site at a time. The confirmation tested the embedding and first-block MLP swaps in both checkpoints on the same 35 fresh 1B loop prompts from 33 motifs. Each swap used a forward hook to replace the recipient’s output at position eight with the donor’s in both directions. For the MLP, the replacement occurred before residual addition (@fig-architecture). #ref("S11", "Transformers v4.56.2.") #ref("S05", "Heimersheim and Nanda (2024).")
 
-#figure(intervention-figure(), kind: image, caption: [The position-eight swap, shown from the `001` history to the `000` history.]) <fig-architecture>
+#figure(intervention-figure(), kind: image, caption: [Llama decoder architecture and the first-block MLP intervention at answer position eight.]) <fig-architecture>
 
-The edit occurred once, on the pass that scored token nine. The rollout used that pass’s cache and allowed up to 40 new tokens, including token nine. An immediate stop means that token nine is one of the configured stop tokens. The other endpoint was the length of the leading run of new `000` tokens. Controls were the unedited pass and one pseudorandom edit direction per model, scaled to the size of each swap.
+The edit occurred once, on the pass that scored token nine. The rollout used that pass’s cache and allowed up to 40 new tokens, including token nine. An immediate stop means that token nine is one of the configured stop tokens. The other endpoint was the length of the leading run of new `000` tokens. Controls were the unedited pass and one pseudorandom edit direction per model at the first-block MLP, scaled to the size of each corresponding swap.
 
 == Target-encoding adaptation
 
@@ -113,7 +113,7 @@ The other evaluation tested whether trained models added digits after reaching t
 
 = Results
 
-== Entry and token feedback
+== Unaided entry and persistence
 
 Of 9,000 unaided answers from 1B, 1,496 began with `000` and 150 met the severe-run cutoff. Both counts were zero for 3B. A periodic tail increased the 1B first-token `000` rate by 12.2 percentage points in the original cohort (95% paired bootstrap interval 11.0–13.6) and 11.4 points in the fresh cohort (9.6–13.1). Of the 1,496 1B answers that began with `000`, 140 reached ten copies.
 
@@ -121,15 +121,17 @@ In the separate replay, a supplied `000` led to another copy on all 384 prompts 
 
 #figure(chart("entry-feedback"), caption: [Unaided entry across the full 9,000-prompt benchmark and immediate repetition on 384 prompts from 192 randomly sampled original pairs. Both checkpoints received the same prompts in each comparison.]) <fig-feedback>
 
+After eight supplied copies on the 35 fresh prompts selected for unaided loops in 1B, both checkpoints continued with `000` on every prompt. Of the 3B runs, 28 reached the 40-token cap (@fig-swap).
+
+== History masking and activation swaps
+
 On the same 105 original 1B loop prompts, masking the first seven copies reduced ninth-token `000` counts from 105 to 93 in 1B and from 101 to 17 in 3B. With `001` at position eight and the full history visible, immediate stops occurred on 174 of 174 loop prompts and twins in 1B and 172 of 174 in 3B.
 
+In the 1B discovery scan, the first block’s MLP had the largest effect in both directions among block outputs. Swapping in its output from the `001` history stopped 103 of 105 `000` recipients immediately. The reverse swap produced another `000` on all 105 recipients.
+
+On the fresh prompts, swapping in the MLP output from the `001` history produced an immediate stop on 34 of the 35 prompts in 1B and all 35 in 3B. The unedited `001` histories always stopped. The reverse swap led to at least two copies on all 35 prompts in 1B and on 26 in 3B (@fig-swap).
+
 #pagebreak()
-== The activation swap
-
-In the original 1B cohort, swapping in the block 0 MLP output from the `001` history produced immediate stopping on 103 of 105 `000` recipients. The reverse swap produced another `000` on all 105 recipients.
-
-On the 35 fresh prompts selected for looping in 1B, both checkpoints always continued the unedited eight-copy history with `000`. Of the 3B runs, 28 reached the 40-token cap. Swapping in the MLP output from the `001` history produced an immediate stop on 34 of the 35 prompts in 1B and all 35 in 3B. The unedited `001` histories always stopped. The reverse swap led to at least two copies on all 35 prompts in 1B and on 26 in 3B (@fig-swap).
-
 #figure(chart("swap-outcomes"), caption: [Stop and repeat outcomes on fresh 1B loop prompts. Each condition covers the same 35 prompts. Forty new copies reached the cap.]) <fig-swap>
 
 On the eight-copy history, the norm-matched random edit produced zero immediate stops in 1B and six in 3B. It reduced the number of 1B runs reaching the cap from 31 to 23. Swapping the embedding output stopped both checkpoints immediately on all 35 `000` histories. Its reverse led both checkpoints to make at least two copies on all 35 `001` histories.
@@ -142,7 +144,6 @@ After 1,000 updates in the seed-42 1B replay, the digit-target adapter chose `00
 
 Early extra digits in the seed-43 comparison occurred only in the digit-target arms. At 1,000 updates, all four arms had zero continuations among the 5,935 prompts eligible at that checkpoint (@tab-continuation). For 3B at 250 updates, native targets yielded zero continuations in seeds 45 and 46. Digit targets yielded zero of 5,834 eligible prompts in seed 45 and two of 5,714 in seed 46. All four 3B evaluations had zero severe runs.
 
-#pagebreak()
 #let continuation-rows = {
   let rows = ()
   for step in (100, 250, 500, 1000) {
@@ -160,19 +161,22 @@ Early extra digits in the seed-43 comparison occurred only in the digit-target a
   kind: table, caption: [Prompts with extra digits. At each update, eligibility was recomputed on the same 6,000 held-out prompts and required all four arms to reach the correct answer at a token boundary.],
 ) <tab-continuation>
 
+#pagebreak()
 = Discussion
 
-Unaided loop counts can understate persistence. 3B never began with `000` unaided and often reached the cap after eight supplied copies on fresh 1B loop prompts. Both checkpoints chose `000` more often after a single copy than after either control, extending the sentence-level feedback reported by #ref("S06", "Xu et al. (2022)") to one token. Reordering unused digits shifted 1B’s entry rate with the answer fixed. Token identity and order changed together, leaving the trigger unresolved. Two fixed checkpoints leave the role of model size open.
+The Llama 3.2 Instruct experiments distinguish a checkpoint’s tendency to produce the first `000` from its ability to sustain a zero loop. 3B never began an answer with `000` on the digit-copy benchmark and repeated to the rollout cap on most fresh 1B loop prompts after eight supplied copies. The shared tokenizer encoded `000` as one token in both checkpoints. In 1B, periodic tails increased entry relative to shuffled tails with the requested answer held fixed. The change in prompt token identity and order affected the first prediction, before any feedback from the answer.
 
-On the original 1B loop prompts, masking the first seven copies usually prevented a ninth `000` in 3B, as the stronger prediction anticipated. Most 1B runs still produced it. Swapping the first block’s MLP output at position eight shifted the next prediction in both directions with the recipient tokens fixed, identifying a local contribution to continuation. Donor and recipient ended in different tokens, and the embedding swap also induced donor-like behavior. Whether the MLP output represents repetition beyond the last token’s identity remains open.
+Both checkpoints emitted `000` on more prompts after a supplied `000` than after either control, showing that the kind of repetition feedback reported at the sentence level by #ref("S06", "Xu et al. (2022)") can occur with a single token. The eight-copy mask tested the stronger prediction that continuation usually depended on access to earlier copies. On the original prompts that had looped in 1B, masking the first seven copies while holding the eighth token and its position fixed usually prevented a ninth `000` in 3B. Most 1B runs still produced a ninth copy under the same mask.
 
-Stopping an erroneous run leaves the answer incorrect. The digit-target adapter reduced immediate repetition in the 1B one-copy replay. Both adapters usually chose `000` next after 32 copies. Cohorts differed across history lengths, leaving the effect of length open. On the seed-43 shared exact-boundary sets, only digit-target arms added digits early in training. At 1,000 updates, no arm added digits on the shared set. Single-digit targets changed both the training prefixes and the position of end-of-turn supervision, so the comparison measures those changes jointly.
+With the input history fixed, swapping the first block’s MLP output at position eight shifted the next prediction toward the behavior observed on the donor history in both directions. On the eight-copy history, the swap from the `001` donor produced more immediate stops than the norm-matched random edit in both checkpoints. The MLP output can therefore influence whether repetition continues. The embedding swap also shifted the stop-or-repeat decision toward the donor’s. The donor and recipient histories differed at their final token, so the swaps are consistent with the MLP output carrying information about that token’s identity.
+
+Training with single-digit targets changed how 1B responded to the same supplied error. In the one-copy replay, the digit-target adapter produced another `000` less often than the native-target adapter with the decoding vocabulary held fixed. After 32 copies on the original prompts that had looped in frozen 1B, both adapters usually produced another `000`. The change to target segmentation affected both the answer prefixes seen during training and the position at which the model was supervised to end its turn.
+
+The one-copy replay measured the response to an error already present in the answer. The stopping test in @tab-continuation asked whether target segmentation also affected stopping after a correct copy. Early in the matched seed-43 comparison, extra digits appeared only in the digit-target arms. At 1,000 updates, none of the four arms added digits on the 5,935 prompts where all four had reached the correct answer at a token boundary.
 
 = Conclusion
 
-Llama 3.2 Instruct 3B never began with `000` on the digit-copy benchmark. It often repeated `000` to the rollout cap when given eight copies on prompts that had elicited unaided loops in 1B. This separates a checkpoint’s tendency to enter a loop from its capacity to sustain one. In both checkpoints, swapping the first block’s MLP output changed the next-token prediction while the input tokens stayed fixed.
-
-In the 1B replay, training on single-digit targets reduced immediate repetition after one supplied `000`. The correct-prefix test measured extra digits appended after the model had already copied the full requested prefix. In the matched four-arm comparison, that error appeared early only in the digit-target arms. At the final checkpoint, none of the four arms added digits on the shared eligible prompts.
+The unaided zero-loop rate is the product of the probability of emitting the initial `000` and the probability of persistence conditional on that token. Reordering unused digits changed entry in 1B before any answer-token feedback. At fixed token histories, access to earlier copies in 3B and the first block’s MLP output in both checkpoints had causal effects on continuation. Digit-target training reduced immediate propagation of a supplied `000` error in 1B with the decoding vocabulary fixed. Termination at the requested digit boundary is evaluated on a disjoint set of histories that already contain the correct prefix.
 
 #heading(numbering: none)[References]
 
