@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "numeric-termination-study"
+version = "0.1.0"
+description = "Companion code for Autoregressive Repetition Loops in Digit Copying"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.5", "transformers==4.56.2", "peft==0.19.1", "accelerate>=1.0"]
+
+[project.optional-dependencies]
+report = ["matplotlib>=3.8"]
+
+[tool.setuptools]
+packages = ["numeric_stop"]

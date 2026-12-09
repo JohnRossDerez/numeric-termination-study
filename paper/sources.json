@@ -1,0 +1,46 @@
+[
+  {
+    "id": "S03",
+    "url_or_path": "https://proceedings.mlr.press/v267/yona25a.html"
+  },
+  {
+    "id": "S04",
+    "url_or_path": "https://aclanthology.org/2025.naacl-short.41/"
+  },
+  {
+    "id": "S05",
+    "url_or_path": "https://arxiv.org/html/2404.15255v1"
+  },
+  {
+    "id": "S06",
+    "url_or_path": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/148c0aeea1c5da82f4fa86a09d4190da-Abstract.html"
+  },
+  {
+    "id": "S07",
+    "url_or_path": "https://neurips.cc/public/guides/PaperChecklist"
+  },
+  {
+    "id": "S08",
+    "url_or_path": "https://jmlr.org/tmlr/editorial-policies.html#evaluation-criteria"
+  },
+  {
+    "id": "S09",
+    "url_or_path": "https://arxiv.org/abs/2402.14903"
+  },
+  {
+    "id": "S10",
+    "url_or_path": "https://github.com/meta-llama/llama-models/blob/main/models/llama3/tokenizer.py"
+  },
+  {
+    "id": "S11",
+    "url_or_path": "https://github.com/huggingface/transformers/blob/v4.56.2/src/transformers/models/llama/modeling_llama.py"
+  },
+  {
+    "id": "S12",
+    "url_or_path": "https://arxiv.org/abs/2106.09685"
+  },
+  {
+    "id": "S13",
+    "url_or_path": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct#model-information"
+  }
+]
