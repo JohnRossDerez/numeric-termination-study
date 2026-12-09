@@ -1,6 +1,5 @@
 // Compare supervision at the same prompt and decoded answer.
-#let lora-targets() = {
-  let training = json("../../evidence/zero-loop.json").models.native.training
+#let lora-targets(training) = {
   let example = training.tokenization_audit.examples.find(item => item.answer == "4729")
   let digits = example.answer.split("").filter(digit => digit != "")
   let ink = rgb("#26343a")

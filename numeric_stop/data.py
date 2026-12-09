@@ -66,6 +66,12 @@ def read_rows(path: Path) -> list[dict]:
         return [json.loads(line) for line in stream if line.strip()]
 
 
+def read_verified_rows(path: Path, checksum: str) -> list[dict]:
+    if sha256(path) != checksum:
+        raise ValueError(f"Ledger differs from its receipt: {path}")
+    return read_rows(path)
+
+
 def load_cases(path: Path) -> list[Case]:
     cases = [Case(**record) for record in read_rows(path)]
     if not cases or len({case.id for case in cases}) != len(cases):

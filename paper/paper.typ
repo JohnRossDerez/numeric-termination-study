@@ -23,10 +23,12 @@
 #set raw(theme: none)
 #show raw: set text(font: "DejaVu Sans Mono", size: 0.86em)
 
-#let scale = json("../evidence/boundaries.json")
+#let evidence = sys.inputs.at("evidence", default: "../evidence")
+#let figures = sys.inputs.at("figures", default: "figures")
+#let scale = json(evidence + "/boundaries.json")
 #let refs = json("sources.json")
 #let ref(id, name) = link(refs.find(r => r.id == id).url_or_path)[#name]
-#let chart(name) = image("figures/" + name + ".svg", width: 100%)
+#let chart(name) = image(figures + "/" + name + ".svg", width: 100%)
 
 #text(size: 26pt, weight: "bold")[Autoregressive Repetition Loops #linebreak()in Digit Copying]
 #v(0.26em)
@@ -100,7 +102,7 @@ The edit occurred once, on the pass that scored token nine. The rollout used tha
 
 The two training conditions held the prompt IDs and decoded answer fixed. The native condition used the tokenizer’s usual answer tokens. The digit condition used existing single-digit tokens, placing the same end-of-turn target after a longer sequence.
 
-#block(breakable: false)[#lora-targets()]
+#block(breakable: false)[#lora-targets(json(evidence + "/zero-loop.json").models.native.training)]
 
 Both conditions used rank-8 LoRA adapters on the query and value projections. #ref("S12", "Hu et al. (2022, §7.2)") found that rank 8 performed comparably to rank 64 on WikiSQL and MultiNLI when adapting those projections in GPT-3. The frozen models could already copy some prefixes correctly, so a small update was a reasonable starting point for testing how target encoding affected stopping. The loss averages numeric-token cross-entropy within each answer and adds 0.25 times its end-of-turn cross-entropy. Evaluation used the original vocabulary and greedy decoding.
 

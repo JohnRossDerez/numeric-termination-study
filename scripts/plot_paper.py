@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -47,12 +48,12 @@ def marker(ax: Axes, x: float, y: float, color: str, *, symbol: str = "o") -> No
             markersize=5.8, zorder=3)
 
 
-def save(fig: Figure, name: str) -> None:
-    fig.savefig(FIGURES / name, metadata={"Date": None})
+def save(fig: Figure, path: Path) -> None:
+    fig.savefig(path, metadata={"Date": None})
     plt.close(fig)
 
 
-def entry_feedback(paper: dict) -> None:
+def entry_feedback(paper: dict, figures: Path) -> None:
     fig = new_figure(1.95)
     ax = fig.add_axes((0.397, 0.235, 0.563, 0.70))
     ax.set(xlim=(-0.035, 1.035), ylim=(-0.02, 3.85))
@@ -88,10 +89,10 @@ def entry_feedback(paper: dict) -> None:
                         textcoords="offset points", va="center", fontsize=9.2,
                         ha="right" if rate == 1 else "left")
     fig.text(0.682, 0.053, "Share of prompts", ha="center", fontsize=8.6, color=GRAY)
-    save(fig, "entry-feedback.svg")
+    save(fig, figures / "entry-feedback.svg")
 
 
-def swap_outcomes(paper: dict) -> None:
+def swap_outcomes(paper: dict, figures: Path) -> None:
     fig = new_figure(2.36)
     patches = paper["patch"]
     n = patches["1b"]["clean"]["zero"]["n"]
@@ -128,10 +129,10 @@ def swap_outcomes(paper: dict) -> None:
                                              facecolor=fill, edgecolor=RULE, linewidth=0.45))
                     fig.text(x + column / 2, y, str(count), ha="center", va="center",
                              fontsize=9.4, color=INK if count else GRAY, weight=weight)
-    save(fig, "swap-outcomes.svg")
+    save(fig, figures / "swap-outcomes.svg")
 
 
-def lora_repetition(paper: dict, base: dict) -> None:
+def lora_repetition(paper: dict, base: dict, figures: Path) -> None:
     fig = new_figure(1.91)
     names = (("frozen", "Frozen 1B", GRAY, "o"),
              ("native", "Native-target LoRA", TEAL, "s"),
@@ -166,12 +167,19 @@ def lora_repetition(paper: dict, base: dict) -> None:
                 ax.text(-0.105, y, name, transform=ax.get_yaxis_transform(),
                         ha="right", va="center", fontsize=8.9)
     fig.text(0.557, 0.032, "Share of prompts", ha="center", color=GRAY, fontsize=8.4)
-    save(fig, "lora-repetition.svg")
+    save(fig, figures / "lora-repetition.svg")
 
 
 def main() -> None:
-    paper = json.loads((ROOT / "evidence" / "paper.json").read_text())
-    base = json.loads((ROOT / "evidence" / "zero-loop.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence-dir", type=Path, default=ROOT / "evidence")
+    parser.add_argument("--figures-dir", type=Path, default=FIGURES)
+    args = parser.parse_args()
+    if args.evidence_dir.resolve() != (ROOT / "evidence").resolve() and args.figures_dir.resolve() == FIGURES:
+        parser.error("Use --figures-dir to keep recomputed exhibits separate from published ones.")
+    paper = json.loads((args.evidence_dir / "paper.json").read_text(encoding="utf-8"))
+    base = json.loads((args.evidence_dir / "zero-loop.json").read_text(encoding="utf-8"))
+    args.figures_dir.mkdir(parents=True, exist_ok=True)
     matplotlib.rcParams.update({
         "font.family": "DejaVu Sans",
         "font.size": 9,
@@ -179,9 +187,9 @@ def main() -> None:
         "svg.fonttype": "path",
         "svg.hashsalt": "numeric-termination-study",
     })
-    entry_feedback(paper)
-    swap_outcomes(paper)
-    lora_repetition(paper, base)
+    entry_feedback(paper, args.figures_dir)
+    swap_outcomes(paper, args.figures_dir)
+    lora_repetition(paper, base, args.figures_dir)
 
 
 if __name__ == "__main__":
