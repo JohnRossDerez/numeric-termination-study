@@ -3,18 +3,115 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
+from itertools import product, takewhile
 from pathlib import Path
+from statistics import median
 
-from numeric_stop.data import read_verified_rows, write_json
+from numeric_stop.artifacts import ROOT
+from numeric_stop.data import read_rows, read_verified_rows, sha256, write_json
 from numeric_stop.metrics import bootstrap_delta
 from scripts.compare_boundaries import four_arm_reference, verified_rows
 
 ARMS = ("shuffled", "periodic")
 STEPS = (100, 250, 500, 1000)
+ZERO, SINGLE, NEARBY = 931, 15, 4119
+ACCESS = ("all", "earlier_zeros_masked")
+CONDITIONS = ("zero", "001", "gold")
 
 
 def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def require_grid(rows: list[dict], ids: set, fields: tuple, conditions: list[tuple]) -> None:
+    expected = {(case, *condition) for case in ids for condition in conditions}
+    actual = {(row["id"], *(row[field] for field in fields)) for row in rows}
+    if len(rows) != len(expected) or actual != expected:
+        raise ValueError(f"Expected one row per prompt and condition for {fields}.")
+
+
+def probe_summary(rows: list[dict], cohorts: dict, fields: tuple, conditions: list[tuple]) -> dict:
+    require_grid(rows, set.union(*cohorts.values()), fields, conditions)
+    result = {}
+    for role, ids in cohorts.items():
+        result[role] = {}
+        for condition in conditions:
+            subset = [r for r in rows if r["id"] in ids and tuple(r[k] for k in fields) == condition]
+            result[role]["/".join(map(str, condition))] = {
+                "n": len(subset), "chose_zero": sum(r["top"] == ZERO for r in subset),
+                "median_zero_margin": median(r["zero_margin"] for r in subset) if subset else None,
+            }
+    return result
+
+
+def mask_results(rows: list[dict], ids: set, stops: list[int] | tuple[int, ...]) -> dict:
+    labels = ("000", "0", "stop", "other")
+    names = {ZERO: "000", SINGLE: "0", **dict.fromkeys(stops, "stop")}
+    choices = {case: {} for case in ids}
+    subset = [r for r in rows if r["tail"] == "zero" and r["id"] in ids]
+    require_grid(subset, ids, ("access",), [(access,) for access in ACCESS])
+    for row in subset:
+        choices[row["id"]][row["access"]] = names.get(row["top"], "other")
+    counts = {access: dict.fromkeys(labels, 0) for access in ACCESS}
+    transitions = {source: dict.fromkeys(labels, 0) for source in labels}
+    for pair in choices.values():
+        for access in ACCESS:
+            counts[access][pair[access]] += 1
+        transitions[pair["all"]][pair["earlier_zeros_masked"]] += 1
+    return {"mask_outcomes": counts, "mask_transitions": transitions}
+
+
+def replay_summary(folder: Path, report: dict, original: list[dict], loops: set[str],
+                   stops: list[int]) -> tuple[list[dict], dict]:
+    def ledger(name):
+        return read_verified_rows(folder / f"{name}.jsonl", report["ledgers"][name])
+
+    if (report["zero_id"], report["nearby_id"], report["seed"]) != (ZERO, NEARBY, 82241):
+        raise ValueError(f"Unexpected supplied tokens or sample seed in {folder}.")
+    groups = sorted({r["group"] for r in original})
+    selected = set(random.Random(report["seed"]).sample(groups, 192))
+    sampled = {r["id"]: r for r in original if r["group"] in selected}
+    rows = ledger("rollouts")
+    require_grid(rows, set(sampled), ("condition",), [(c,) for c in CONDITIONS])
+    supplied = {"zero": ZERO, "001": NEARBY}
+    for row in rows:
+        case = sampled[row["id"]]
+        ids = row["generated_ids"]
+        run = sum(1 for _ in takewhile(lambda x: x == ZERO, ids))
+        if ((case["group"], case["stratum"]) != (row["group"], row["stratum"])
+                or (row["condition"] in supplied and row["forced_id"] != supplied[row["condition"]])
+                or run != row["next_zero_run"] or len(ids) > 47 or set(ids).intersection(stops)
+                or (row["at_least_nine"], row["at_least_ten"], row["all_47_zero"]) != (run >= 9, run >= 10, run == 47)
+                or row["stopped"] != (len(ids) < 47)):
+            raise ValueError(f"Invalid forced history or rollout in {folder}.")
+    for condition in CONDITIONS:
+        by_arm = {arm: {r["group"]: r for r in rows if r["condition"] == condition and r["stratum"] == arm}
+                  for arm in ARMS}
+        check = {}
+        for arm, entries in by_arm.items():
+            check[arm] = {
+                "n": len(entries), "continued_with_000": sum(r["next_zero_run"] > 0 for r in entries.values()),
+                **{key: sum(r[key] for r in entries.values()) for key in ("at_least_nine", "at_least_ten", "all_47_zero")},
+            }
+        pairs = [(by_arm["shuffled"][group], row) for group, row in by_arm["periodic"].items()]
+        check["periodic_minus_shuffled"] = bootstrap_delta(pairs, "at_least_nine", 2000, report["seed"])
+        if check != report["forced_rollouts"][condition]:
+            raise ValueError(f"Rollout statistics differ from the receipt in {folder}.")
+    loop_groups = {r["group"] for r in original if r["id"] in loops}
+    twins = {r["id"] for r in original if r["group"] in loop_groups} - loops
+    cohorts = {"loop": loops, "twin": twins}
+    ablation = ledger("ablation")
+    probes = {
+        "ablation": probe_summary(ablation, cohorts, ("tail", "access"), list(product(("zero", "001"), ACCESS))),
+        "trajectories": probe_summary(ledger("trajectories"), cohorts, ("n_zeros",),
+                                      [(n,) for n in (0, 1, 2, 4, 8, 16, 32)]),
+    }
+    for name, values in probes.items():
+        if values != report[name]:
+            raise ValueError(f"The {name} rows differ from the replay receipt in {folder}.")
+    return rows, {"training": report["training"], "forced_rollouts": report["forced_rollouts"],
+                  **probes, **mask_results(ablation, loops, stops)}
 
 
 def by_group(rows: list[dict]) -> dict[str, dict[str, dict]]:
@@ -47,7 +144,7 @@ def natural(rows: list[dict]) -> dict:
 
 def forced_counts(rows: list[dict]) -> dict:
     out = {}
-    for condition in ("zero", "001", "gold"):
+    for condition in CONDITIONS:
         arm = [row for row in rows if row["condition"] == condition]
         out[condition] = {
             "n": len(arm),
@@ -59,12 +156,15 @@ def forced_counts(rows: list[dict]) -> dict:
 
 def patch_counts(rows: list[dict], zero_id: int, stop_ids: list[int], ids: set[str]) -> dict:
     out = {}
-    for component in ("clean", "0-mlp", "random-0-mlp", "embedding"):
+    components = ("clean", "0-mlp", "random-0-mlp", "embedding")
+    require_grid(rows, ids, ("component", "tail"), list(product(components, ("zero", "001"))))
+    for component in components:
         out[component] = {}
         for tail in ("zero", "001"):
             arm = [r for r in rows if r["component"] == component and r["tail"] == tail]
-            if len(arm) != len(ids) or {r["id"] for r in arm} != ids:
-                raise ValueError("The patch rows must match the natural 1B loop cohort.")
+            if any((r["greedy_first"] == zero_id) != (r["greedy_zero_run"] > 0)
+                   or not 0 <= r["greedy_zero_run"] <= 40 for r in arm):
+                raise ValueError("Inconsistent first token and repetition length.")
             out[component][tail] = {
                 "n": len(arm),
                 "immediate_stop": sum(r["greedy_first"] in stop_ids for r in arm),
@@ -80,7 +180,7 @@ def check_source(receipt: dict, evaluation: dict, history: dict) -> None:
     if (frozen_hash != evaluation["responses_sha256"]
             or receipt.get("history_ledger_sha256", frozen_hash) != history["responses_sha256"]
             or receipt["cases_sha256"] != evaluation["cases_sha256"]
-            or receipt["identity"]["tokenizer"] != evaluation["identity"]["tokenizer"]):
+            or receipt["identity"] != evaluation["identity"]):
         raise ValueError("Replay or swap receipt does not match its frozen evaluation and history.")
 
 
@@ -91,11 +191,13 @@ def summarize_figures(runs: Path) -> tuple[dict, dict]:
     }
     for cohort in ("original", "fresh"):
         (small, left), (large, right) = (frozen[size][cohort] for size in ("1b", "3b"))
-        if (small["cases_sha256"] != large["cases_sha256"]
+        path = ROOT / "data" / f"{cohort}.jsonl"
+        if (small["cases_sha256"] != large["cases_sha256"] or small["cases_sha256"] != sha256(path)
+                or small["training"] is not None or large["training"] is not None
                 or small["identity"]["tokenizer"] != large["identity"]["tokenizer"]
                 or small["stop_ids"] != large["stop_ids"]
-                or any((a["id"], a["question"], a["answer"]) != (b["id"], b["question"], b["answer"])
-                       for a, b in zip(left, right, strict=True))):
+                or any(a[k] != case[k] or b[k] != case[k] for a, b, case in
+                       zip(left, right, read_rows(path), strict=True) for k in case)):
             raise ValueError(f"Frozen evaluations do not cover the same {cohort} prompts.")
 
     original, original_rows = frozen["1b"]["original"]
@@ -108,7 +210,6 @@ def summarize_figures(runs: Path) -> tuple[dict, dict]:
 
     forced, models = {}, {}
     reference_keys = None
-    zero_id = None
     replay_folders = {
         "frozen": "1B-replay", "native": "seed42-native-replay",
         "digit": "seed42-digit-replay", "3b": "3B-replay",
@@ -118,30 +219,18 @@ def summarize_figures(runs: Path) -> tuple[dict, dict]:
         report = read_json(folder / "zero-loop.json")
         evaluation = frozen["3b"]["original"][0] if arm == "3b" else original
         check_source(report, evaluation, original)
-        if zero_id is not None and report["zero_id"] != zero_id:
-            raise ValueError("Replay arms use different IDs for 000.")
-        zero_id = report["zero_id"]
         training = report["training"]
         if arm in ("native", "digit"):
             if not training or (training["encoding"], training["seed"], training["updates"]) != (arm, 42, 1000):
                 raise ValueError(f"Expected the 1B seed-42 {arm} adapter at 1,000 updates.")
         elif training is not None:
             raise ValueError(f"Expected a frozen replay for {arm}.")
-        rows = read_verified_rows(folder / "rollouts.jsonl", report["ledgers"]["rollouts"])
+        rows, models[arm] = replay_summary(folder, report, original_rows, original_loops, original["stop_ids"])
         keys = [(r["id"], r["condition"], r["forced_id"]) for r in rows]
         if reference_keys is not None and keys != reference_keys:
             raise ValueError("Unmatched prompt IDs, conditions or forced tokens across replay arms.")
         reference_keys = keys
         forced[arm] = forced_counts(rows)
-        models[arm] = {key: report[key] for key in ("training", "trajectories", "ablation", "forced_rollouts")}
-
-        trajectories = read_verified_rows(folder / "trajectories.jsonl", report["ledgers"]["trajectories"])
-        long = [r for r in trajectories if r["n_zeros"] == 32 and r["id"] in original_loops]
-        observed = report["trajectories"]["loop"]["32"]
-        if (len(long) != len(original_loops) or {r["id"] for r in long} != original_loops
-                or observed["n"] != len(long)
-                or observed["chose_zero"] != sum(r["top"] == report["zero_id"] for r in long)):
-            raise ValueError(f"The 32-copy trace differs from its original 1B loop cohort or receipt in {arm}.")
 
     patch = {}
     for size in ("1b", "3b"):
@@ -149,7 +238,7 @@ def summarize_figures(runs: Path) -> tuple[dict, dict]:
         receipt = read_json(folder / "feedback.json")
         check_source(receipt, frozen[size]["fresh"][0], fresh)
         rows = read_verified_rows(folder / "feedback.jsonl", receipt["ledger_sha256"])
-        patch[size] = patch_counts(rows, zero_id, fresh["stop_ids"], fresh_ids)
+        patch[size] = patch_counts(rows, ZERO, fresh["stop_ids"], fresh_ids)
 
     paper = {
         "natural": {size: {name: natural(rows) for name, (_, rows) in cohorts.items()}

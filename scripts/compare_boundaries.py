@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
+from numeric_stop import MODEL_REVISIONS
 from numeric_stop.artifacts import ARMS
 from numeric_stop.data import read_verified_rows, write_json
 from numeric_stop.metrics import bootstrap_delta
@@ -32,8 +33,8 @@ def shared_boundary_rows(*folders: Path) -> tuple[list[dict], list[tuple[dict, .
         if any(item[key] != headers[0][key] for item in headers):
             raise ValueError(f"The scale comparison differs in evaluation setting {key}.")
     rows = list(zip(*(item[1] for item in arms), strict=True))
-    if not rows:
-        raise ValueError("Expected nonempty evaluation ledgers.")
+    if not rows or len({r[0]["id"] for r in rows}) != len(rows):
+        raise ValueError("Expected nonempty evaluation ledgers with unique prompt IDs.")
     for matched in rows:
         if len({(r["id"], r["group"], r["question"], r["answer"]) for r in matched}) != 1:
             raise ValueError("The comparison requires the same ordered cases in every arm.")
@@ -54,6 +55,9 @@ def two_arm_reference(folder: Path) -> dict:
 
 def four_arm_reference(small: Path, large: Path) -> dict:
     headers, rows, shared = shared_boundary_rows(small, large)
+    for header, size in zip(headers[::2], ("1B", "3B"), strict=True):
+        if header["identity"]["revision"] != MODEL_REVISIONS[f"meta-llama/Llama-3.2-{size}-Instruct"]:
+            raise ValueError(f"Expected the pinned {size} checkpoint for this pair.")
     comparison = []
     for a, b, c, d in shared:
         comparison.append((

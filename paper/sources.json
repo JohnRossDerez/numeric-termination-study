@@ -42,5 +42,13 @@
   {
     "id": "S13",
     "url_or_path": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct#model-information"
+  },
+  {
+    "id": "S14",
+    "url_or_path": "https://arxiv.org/abs/2608.26676"
+  },
+  {
+    "id": "S15",
+    "url_or_path": "https://arxiv.org/abs/2606.13705"
   }
 ]

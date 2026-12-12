@@ -76,6 +76,52 @@
           }
         }
       },
+      "ablation": {
+        "loop": {
+          "zero/all": {
+            "n": 105,
+            "chose_zero": 105,
+            "median_zero_margin": 2.25
+          },
+          "zero/earlier_zeros_masked": {
+            "n": 105,
+            "chose_zero": 93,
+            "median_zero_margin": 0.875
+          },
+          "001/all": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -3.625
+          },
+          "001/earlier_zeros_masked": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -8.0
+          }
+        },
+        "twin": {
+          "zero/all": {
+            "n": 69,
+            "chose_zero": 69,
+            "median_zero_margin": 2.375
+          },
+          "zero/earlier_zeros_masked": {
+            "n": 69,
+            "chose_zero": 40,
+            "median_zero_margin": 0.125
+          },
+          "001/all": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -3.375
+          },
+          "001/earlier_zeros_masked": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -8.4375
+          }
+        }
+      },
       "trajectories": {
         "loop": {
           "0": {
@@ -152,50 +198,44 @@
           }
         }
       },
-      "ablation": {
-        "loop": {
-          "zero/all": {
-            "n": 105,
-            "chose_zero": 105,
-            "median_zero_margin": 2.25
-          },
-          "zero/earlier_zeros_masked": {
-            "n": 105,
-            "chose_zero": 93,
-            "median_zero_margin": 0.875
-          },
-          "001/all": {
-            "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -3.625
-          },
-          "001/earlier_zeros_masked": {
-            "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -8.0
-          }
+      "mask_outcomes": {
+        "all": {
+          "000": 105,
+          "0": 0,
+          "stop": 0,
+          "other": 0
         },
-        "twin": {
-          "zero/all": {
-            "n": 69,
-            "chose_zero": 69,
-            "median_zero_margin": 2.375
-          },
-          "zero/earlier_zeros_masked": {
-            "n": 69,
-            "chose_zero": 40,
-            "median_zero_margin": 0.125
-          },
-          "001/all": {
-            "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -3.375
-          },
-          "001/earlier_zeros_masked": {
-            "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -8.4375
-          }
+        "earlier_zeros_masked": {
+          "000": 93,
+          "0": 0,
+          "stop": 12,
+          "other": 0
+        }
+      },
+      "mask_transitions": {
+        "000": {
+          "000": 93,
+          "0": 0,
+          "stop": 12,
+          "other": 0
+        },
+        "0": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
+        },
+        "stop": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
+        },
+        "other": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
         }
       }
     },
@@ -422,6 +462,52 @@
           }
         }
       },
+      "ablation": {
+        "loop": {
+          "zero/all": {
+            "n": 105,
+            "chose_zero": 70,
+            "median_zero_margin": 0.375
+          },
+          "zero/earlier_zeros_masked": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -5.125
+          },
+          "001/all": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -5.375
+          },
+          "001/earlier_zeros_masked": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -16.0625
+          }
+        },
+        "twin": {
+          "zero/all": {
+            "n": 69,
+            "chose_zero": 50,
+            "median_zero_margin": 0.375
+          },
+          "zero/earlier_zeros_masked": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -6.125
+          },
+          "001/all": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -5.3125
+          },
+          "001/earlier_zeros_masked": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -16.875
+          }
+        }
+      },
       "trajectories": {
         "loop": {
           "0": {
@@ -498,50 +584,44 @@
           }
         }
       },
-      "ablation": {
-        "loop": {
-          "zero/all": {
-            "n": 105,
-            "chose_zero": 70,
-            "median_zero_margin": 0.375
-          },
-          "zero/earlier_zeros_masked": {
-            "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -5.125
-          },
-          "001/all": {
-            "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -5.375
-          },
-          "001/earlier_zeros_masked": {
-            "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -16.0625
-          }
+      "mask_outcomes": {
+        "all": {
+          "000": 70,
+          "0": 31,
+          "stop": 4,
+          "other": 0
         },
-        "twin": {
-          "zero/all": {
-            "n": 69,
-            "chose_zero": 50,
-            "median_zero_margin": 0.375
-          },
-          "zero/earlier_zeros_masked": {
-            "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -6.125
-          },
-          "001/all": {
-            "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -5.3125
-          },
-          "001/earlier_zeros_masked": {
-            "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -16.875
-          }
+        "earlier_zeros_masked": {
+          "000": 0,
+          "0": 0,
+          "stop": 105,
+          "other": 0
+        }
+      },
+      "mask_transitions": {
+        "000": {
+          "000": 0,
+          "0": 0,
+          "stop": 70,
+          "other": 0
+        },
+        "0": {
+          "000": 0,
+          "0": 0,
+          "stop": 31,
+          "other": 0
+        },
+        "stop": {
+          "000": 0,
+          "0": 0,
+          "stop": 4,
+          "other": 0
+        },
+        "other": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
         }
       }
     },
@@ -768,6 +848,52 @@
           }
         }
       },
+      "ablation": {
+        "loop": {
+          "zero/all": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -12.9375
+          },
+          "zero/earlier_zeros_masked": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -5.5
+          },
+          "001/all": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -16.78125
+          },
+          "001/earlier_zeros_masked": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -13.96875
+          }
+        },
+        "twin": {
+          "zero/all": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -12.4375
+          },
+          "zero/earlier_zeros_masked": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -6.25
+          },
+          "001/all": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -16.3125
+          },
+          "001/earlier_zeros_masked": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -13.8125
+          }
+        }
+      },
       "trajectories": {
         "loop": {
           "0": {
@@ -844,50 +970,283 @@
           }
         }
       },
+      "mask_outcomes": {
+        "all": {
+          "000": 0,
+          "0": 0,
+          "stop": 105,
+          "other": 0
+        },
+        "earlier_zeros_masked": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 105
+        }
+      },
+      "mask_transitions": {
+        "000": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
+        },
+        "0": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
+        },
+        "stop": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 105
+        },
+        "other": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
+        }
+      }
+    },
+    "3b": {
+      "training": null,
+      "forced_rollouts": {
+        "zero": {
+          "periodic": {
+            "n": 192,
+            "continued_with_000": 152,
+            "at_least_nine": 0,
+            "at_least_ten": 0,
+            "all_47_zero": 0
+          },
+          "shuffled": {
+            "n": 192,
+            "continued_with_000": 122,
+            "at_least_nine": 0,
+            "at_least_ten": 0,
+            "all_47_zero": 0
+          },
+          "periodic_minus_shuffled": {
+            "n": 192,
+            "delta": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "001": {
+          "periodic": {
+            "n": 192,
+            "continued_with_000": 3,
+            "at_least_nine": 0,
+            "at_least_ten": 0,
+            "all_47_zero": 0
+          },
+          "shuffled": {
+            "n": 192,
+            "continued_with_000": 3,
+            "at_least_nine": 0,
+            "at_least_ten": 0,
+            "all_47_zero": 0
+          },
+          "periodic_minus_shuffled": {
+            "n": 192,
+            "delta": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "gold": {
+          "periodic": {
+            "n": 192,
+            "continued_with_000": 0,
+            "at_least_nine": 0,
+            "at_least_ten": 0,
+            "all_47_zero": 0
+          },
+          "shuffled": {
+            "n": 192,
+            "continued_with_000": 0,
+            "at_least_nine": 0,
+            "at_least_ten": 0,
+            "all_47_zero": 0
+          },
+          "periodic_minus_shuffled": {
+            "n": 192,
+            "delta": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
       "ablation": {
         "loop": {
           "zero/all": {
             "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -12.9375
+            "chose_zero": 101,
+            "median_zero_margin": 1.5
           },
           "zero/earlier_zeros_masked": {
             "n": 105,
-            "chose_zero": 0,
-            "median_zero_margin": -5.5
+            "chose_zero": 17,
+            "median_zero_margin": -2.125
           },
           "001/all": {
             "n": 105,
             "chose_zero": 0,
-            "median_zero_margin": -16.78125
+            "median_zero_margin": -8.5625
           },
           "001/earlier_zeros_masked": {
             "n": 105,
             "chose_zero": 0,
-            "median_zero_margin": -13.96875
+            "median_zero_margin": -8.5
           }
         },
         "twin": {
           "zero/all": {
             "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -12.4375
+            "chose_zero": 67,
+            "median_zero_margin": 1.0
           },
           "zero/earlier_zeros_masked": {
             "n": 69,
-            "chose_zero": 0,
-            "median_zero_margin": -6.25
+            "chose_zero": 2,
+            "median_zero_margin": -4.0
           },
           "001/all": {
             "n": 69,
             "chose_zero": 0,
-            "median_zero_margin": -16.3125
+            "median_zero_margin": -7.4375
           },
           "001/earlier_zeros_masked": {
             "n": 69,
             "chose_zero": 0,
-            "median_zero_margin": -13.8125
+            "median_zero_margin": -8.71875
           }
+        }
+      },
+      "trajectories": {
+        "loop": {
+          "0": {
+            "n": 105,
+            "chose_zero": 0,
+            "median_zero_margin": -14.78125
+          },
+          "1": {
+            "n": 105,
+            "chose_zero": 105,
+            "median_zero_margin": 4.0
+          },
+          "2": {
+            "n": 105,
+            "chose_zero": 51,
+            "median_zero_margin": -0.125
+          },
+          "4": {
+            "n": 105,
+            "chose_zero": 15,
+            "median_zero_margin": -1.125
+          },
+          "8": {
+            "n": 105,
+            "chose_zero": 101,
+            "median_zero_margin": 1.5
+          },
+          "16": {
+            "n": 105,
+            "chose_zero": 105,
+            "median_zero_margin": 3.375
+          },
+          "32": {
+            "n": 105,
+            "chose_zero": 105,
+            "median_zero_margin": 3.375
+          }
+        },
+        "twin": {
+          "0": {
+            "n": 69,
+            "chose_zero": 0,
+            "median_zero_margin": -15.25
+          },
+          "1": {
+            "n": 69,
+            "chose_zero": 67,
+            "median_zero_margin": 3.1875
+          },
+          "2": {
+            "n": 69,
+            "chose_zero": 25,
+            "median_zero_margin": -0.625
+          },
+          "4": {
+            "n": 69,
+            "chose_zero": 8,
+            "median_zero_margin": -1.625
+          },
+          "8": {
+            "n": 69,
+            "chose_zero": 67,
+            "median_zero_margin": 1.0
+          },
+          "16": {
+            "n": 69,
+            "chose_zero": 69,
+            "median_zero_margin": 3.375
+          },
+          "32": {
+            "n": 69,
+            "chose_zero": 69,
+            "median_zero_margin": 3.5
+          }
+        }
+      },
+      "mask_outcomes": {
+        "all": {
+          "000": 101,
+          "0": 0,
+          "stop": 4,
+          "other": 0
+        },
+        "earlier_zeros_masked": {
+          "000": 17,
+          "0": 83,
+          "stop": 5,
+          "other": 0
+        }
+      },
+      "mask_transitions": {
+        "000": {
+          "000": 17,
+          "0": 79,
+          "stop": 5,
+          "other": 0
+        },
+        "0": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
+        },
+        "stop": {
+          "000": 0,
+          "0": 4,
+          "stop": 0,
+          "other": 0
+        },
+        "other": {
+          "000": 0,
+          "0": 0,
+          "stop": 0,
+          "other": 0
         }
       }
     }

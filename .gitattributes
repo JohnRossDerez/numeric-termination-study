@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.jsonl text eol=lf
 *.pdf binary
+*.xz binary
 *.svg whitespace=-blank-at-eol
 paper/figure-1-prompt.txt -text whitespace=-blank-at-eof

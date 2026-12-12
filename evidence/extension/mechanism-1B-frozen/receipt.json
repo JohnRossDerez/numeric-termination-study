@@ -1,0 +1,47 @@
+{
+  "identity": {
+    "model": "meta-llama/Llama-3.2-1B-Instruct",
+    "revision": "e9f8effbab1cbdc515c11ee6e098e3d5a9f51e14",
+    "local_file_hashes": {},
+    "tokenizer": "6507457e1fb17c83e40ec1859d40b0a86613685b5f6b47c44b1ff4f3335f240c",
+    "weight_dtype": "torch.bfloat16",
+    "attention_backend": "sdpa",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "software": {
+      "torch": "2.11.0+cu128",
+      "transformers": "4.56.2",
+      "peft": "0.19.1",
+      "accelerate": "1.13.0"
+    }
+  },
+  "arm": "frozen",
+  "task": "mechanism",
+  "tokens": {
+    "0": 15,
+    "00": 410,
+    "000": 931,
+    "001": 4119
+  },
+  "stops": [
+    128001,
+    128008,
+    128009
+  ],
+  "batch_size": 16,
+  "plan_sha256": "89b9f74606c85fc53be24d0dcd4654d28a79f9e8e5cffd856bd508f6af359e36",
+  "adapter_sha256": null,
+  "pieces": {
+    "15": "0",
+    "410": "00",
+    "931": "000",
+    "2589": "07",
+    "23000": "624",
+    "128009": "<|eot_id|>"
+  },
+  "n": 3360,
+  "sha256": "d8f5e624efc70d22a0ee333c8f70ac9b6123a7be7bf1ad2541cd08c55ee85981"
+}
